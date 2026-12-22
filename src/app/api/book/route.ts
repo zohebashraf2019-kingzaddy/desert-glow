@@ -1,5 +1,5 @@
-import { business } from '@/data/business';
 import { detailErrors, longDate, requestText, slots, totals, validItems, type Booking } from '@/lib/booking';
+import { emailStudio } from '@/lib/email';
 
 // Checks the request again on the server, then emails it to the studio.
 // A database and the admin portal can be connected here later.
@@ -25,26 +25,10 @@ export async function POST(req: Request) {
   const ref = `DG-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
   if (body.website) return Response.json({ status: 'sent', ref }); // filled only by bots
 
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.BOOKING_FROM_EMAIL;
-  if (!key || !from) return Response.json({ status: 'manual', ref });
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(8000),
-      body: JSON.stringify({
-        from,
-        to: [process.env.BOOKING_TO_EMAIL || business.email],
-        reply_to: d.email.trim(),
-        subject: `Appointment request: ${d.name.replace(/[\r\n]+/g, ' ').trim().slice(0, 80)}, ${longDate(body.date)}`,
-        text: requestText(body, ref),
-      }),
-    });
-    if (!res.ok) throw new Error(`Resend answered ${res.status}`);
-    return Response.json({ status: 'sent', ref });
-  } catch (e) {
-    console.error('Booking email failed:', e);
-    return Response.json({ status: 'manual', ref });
-  }
+  const sent = await emailStudio({
+    subject: `Appointment request: ${d.name.trim().slice(0, 80)}, ${longDate(body.date)}`,
+    text: requestText(body, ref),
+    replyTo: d.email.trim(),
+  });
+  return Response.json({ status: sent ? 'sent' : 'manual', ref });
 }

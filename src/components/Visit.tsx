@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { business as b } from '@/data/business';
 import { Hills } from './Hills';
 
 export function Visit() {
@@ -11,7 +10,7 @@ export function Visit() {
         <p>Susana is welcoming new clients. Choose your services and send your request in a couple of minutes.</p>
         <div className="actions">
           <Link className="btn glow" href="/book">Book an appointment</Link>
-          <a className="btn ghost" href={`sms:${b.phoneHref}`}>Text a question</a>
+          <Link className="btn ghost" href="/contact#question">Ask a question</Link>
         </div>
       </div>
       <Hills front="var(--dusk)" />

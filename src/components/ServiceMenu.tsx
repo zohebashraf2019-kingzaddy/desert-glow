@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { categories, services, type CategoryId } from '@/data/services';
 import { ServiceRow } from './ServiceRow';
 
@@ -10,6 +10,11 @@ type Tab = CategoryId | 'all' | 'popular';
 export function ServiceMenu({ start = 'popular' }: { start?: 'popular' | 'all' }) {
   const [tab, setTab] = useState<Tab>(start);
   const [all, setAll] = useState(false);
+  useEffect(() => {
+    const reset = () => { setTab(start); setAll(false); };
+    addEventListener('desert-glow:home', reset);
+    return () => removeEventListener('desert-glow:home', reset);
+  }, [start]);
   const tabs: { id: Tab; name: string }[] = [start === 'popular' ? { id: 'popular', name: 'Popular' } : { id: 'all', name: 'All services' }, ...categories];
   // "Popular" opens with the four on her Square home page, then continues into everything else.
   const list = tab === 'all' ? services

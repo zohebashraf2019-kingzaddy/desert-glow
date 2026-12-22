@@ -13,13 +13,13 @@ npm run dev
 
 Import this repository in Vercel and deploy. No settings are needed for the first deploy.
 
-## Turn on booking emails
+## Turn on booking and contact emails
 
-Until this is done, the last booking step asks the client to send the request to Susana by text or email. To have the site email it automatically:
+Until this is done, the booking portal and contact form ask the client to send the message to Susana by text or email. To have the site email it automatically:
 
 1. Create an account at resend.com and verify the website's domain.
 2. In Vercel, open Settings, then Environment Variables, and add the values listed in `.env.example`.
-3. Redeploy, then send one test booking.
+3. Redeploy, then send one test booking and one test question.
 
 A booking is a request that Susana confirms. The site does not read her Square calendar, so it can't tell which times are already taken.
 
